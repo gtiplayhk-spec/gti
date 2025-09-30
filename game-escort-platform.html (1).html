@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>护航专家 - 专业游戏护航平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- PWA支持 -->
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="manifest.json">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #3b82f6;
+            --secondary: #1e40af;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: #333;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* 登录页面样式 */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .login-box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .login-box h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 2.2em;
+        }
+        
+        .role-btn {
+            width: 100%;
+            padding: 15px;
+            margin: 12px 0;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .customer-btn {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .customer-btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        .staff-btn {
+            background: var(--success);
+            color: white;
+        }
+        
+        .staff-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+        
+        /* 密码登录框 */
+        .password-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .password-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .password-input {
+            width: 100%;
+            padding: 15px;
+            margin: 20px 0;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            text-align: center;
+        }
+        
+        .login-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #64748b;
+            color: white;
+        }
+        
+        .error-message {
+            color: var(--danger);
+            margin: 10px 0;
+            display: none;
+        }
+        
+        /* 客户界面样式 */
+        #customerView {
+            display: none;
+        }
+        
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+        
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--success);
+            padding-bottom: 10px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .btn-customer {
+            background: var(--primary);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        
+        .btn-customer:hover {
+            background: var(--secondary);
+        }
+        
+        .price-display {
+            background: linear-gradient(135deg, var(--success), #34d399);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .price-amount {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        /* 员工界面样式 */
+        #staffView {
+            display: none;
+        }
+        
+        .staff-layout {
+            display: flex;
+            min-height: 100vh;
+            background: #f8fafc;
+        }
+        
+        .sidebar {
+            width: 280px;
+            background: var(--dark);
+            color: white;
+            padding: 30px 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .sidebar h2 {
+            margin-bottom: 30px;
+            text-align: center;
+            color: var(--primary);
+        }
+        
+        .nav-item {
+            padding: 15px;
+            margin: 8px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: #334155;
+        }
+        
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 30px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stat-number {
+            font-size: 2.2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .stat-revenue { color: var(--success); }
+        .stat-orders { color: var(--primary); }
+        .stat-pending { color: var(--warning); }
+        
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        
+        .table th, .table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .table th {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .status-in-progress {
+            background: #d1fae5;
+            color: #059669;
+        }
+        
+        .status-completed {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+        
+        .logout-btn {
+            position: absolute;
+            bottom: 30px;
+            left: 20px;
+            right: 20px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .staff-layout {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录选择页面 -->
+    <div id="loginView" class="login-container">
+        <div class="login-box">
+            <h1><i class="fas fa-shield-alt"></i> 护航专家</h1>
+            <p>专业游戏护航服务平台</p>
+            
+            <button class="role-btn customer-btn" onclick="showCustomerView()">
+                <i class="fas fa-user"></i> 我是客户 - 下单护航
+            </button>
+            
+            <button class="role-btn staff-btn" onclick="showPasswordModal()">
+                <i class="fas fa-users"></i> 我是员工 - 管理后台
+            </button>
+        </div>
+    </div>
+
+    <!-- 密码登录模态框 -->
+    <div id="passwordModal" class="password-modal">
+        <div class="password-box">
+            <h2><i class="fas fa-lock"></i> 员工登录</h2>
+            <p>请输入管理密码</p>
+            
+            <input type="password" id="staffPassword" class="password-input" 
+                   placeholder="请输入密码" onkeypress="handlePasswordEnter(event)">
+            
+            <div class="error-message" id="passwordError">
+                <i class="fas fa-exclamation-circle"></i> 密码错误，请重试
+            </div>
+            
+            <div class="login-actions">
+                <button class="btn btn-secondary" onclick="hidePasswordModal()">
+                    <i class="fas fa-arrow-left"></i> 返回
+                </button>
+                <button class="btn btn-primary" onclick="verifyPassword()">
+                    <i class="fas fa-sign-in-alt"></i> 登录
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 客户界面 -->
+    <div id="customerView">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-gamepad"></i> 游戏护航服务下单</h1>
+                <p>安全可靠 · 专业护航 · 高效服务</p>
+                <button onclick="backToLogin()" style="margin-top: 15px; background: #64748b; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer;">
+                    <i class="fas fa-arrow-left"></i> 返回首页
+                </button>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-rocket"></i> 创建护航订单</h2>
+                <form id="orderForm" onsubmit="createOrder(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="customerName"><i class="fas fa-user"></i> 您的游戏ID *</label>
+                            <input type="text" id="customerName" class="form-control" placeholder="请输入游戏ID" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="serviceType"><i class="fas fa-concierge-bell"></i> 护航类型 *</label>
+                            <select id="serviceType" class="form-control" required onchange="updatePrice()">
+                                <option value="">请选择护航类型</option>
+                                <option value="rank_boost">🚀 排位护航</option>
+                                <option value="arena">⚔️ 竞技场护航</option>
+                                <option value="quest">📜 任务护航</option>
+                                <option value="custom">🎯 自定义护航</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="currentRank"><i class="fas fa-trophy"></i> 当前段位</label>
+                            <select id="currentRank" class="form-control" onchange="updatePrice()">
+                                <option value="bronze">青铜</option>
+                                <option value="silver">白银</option>
+                                <option value="gold" selected>黄金</option>
+                                <option value="platinum">白金</option>
+                                <option value="diamond">钻石</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="targetRank"><i class="fas fa-star"></i> 目标段位</label>
+                            <select id="targetRank" class="form-control" onchange="updatePrice()">
+                                <option value="silver">白银</option>
+                                <option value="gold">黄金</option>
+                                <option value="platinum" selected>白金</option>
+                                <option value="diamond">钻石</option>
+                                <option value="master">大师</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description"><i class="fas fa-file-alt"></i> 具体要求</label>
+                        <textarea id="description" class="form-control" rows="4" placeholder="请描述您的具体需求，如游戏时间、特殊要求等..."></textarea>
+                    </div>
+                    
+                    <div class="price-display">
+                        <div>预估价格</div>
+                        <div class="price-amount">¥ <span id="priceEstimate">0</span></div>
+                        <div>最终价格以护航员确认为准</div>
+                    </div>
+                    
+                    <button type="submit" class="btn-customer">
+                        <i class="fas fa-paper-plane"></i> 提交订单
+                    </button>
+                </form>
+            </div>
+            
+            <!-- 订单查询 -->
+            <div class="card">
+                <h2><i class="fas fa-search"></i> 订单查询</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <input type="text" id="searchOrderId" class="form-control" placeholder="输入订单号查询">
+                    </div>
+                    <div class="form-group">
+                        <button class="btn-customer" onclick="searchOrder()" style="background: var(--success);">
+                            <i class="fas fa-search"></i> 查询订单
+                        </button>
+                    </div>
+                </div>
+                <div id="orderResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 员工界面 -->
+    <div id="staffView">
+        <div class="staff-layout">
+            <div class="sidebar">
+                <h2><i class="fas fa-cogs"></i> 管理后台</h2>
+                
+                <div class="nav-item active" onclick="showStaffSection('dashboard')">
+                    <i class="fas fa-tachometer-alt"></i> 数据总览
+                </div>
+                <div class="nav-item" onclick="showStaffSection('orders')">
+                    <i class="fas fa-list-alt"></i> 订单管理
+                </div>
+                <div class="nav-item" onclick="showStaffSection('pilots')">
+                    <i class="fas fa-users"></i> 护航员管理
+                </div>
+                <div class="nav-item" onclick="showStaffSection('reports')">
+                    <i class="fas fa-chart-line"></i> 数据报表
+                </div>
+                
+                <button class="logout-btn" onclick="backToLogin()">
+                    <i class="fas fa-sign-out-alt"></i> 退出登录
+                </button>
+            </div>
+            
+            <div class="main-content">
+                <!-- 数据总览 -->
+                <div id="dashboardSection">
+                    <h1><i class="fas fa-tachometer-alt"></i> 数据总览</h1>
+                    <p style="color: #64748b; margin-bottom: 30px;">今日业务数据统计</p>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>总订单数</h3>
+                            <div class="stat-number stat-orders" id="totalOrders">0</div>
+                            <div>累计订单数量</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>待处理</h3>
+                            <div class="stat-number stat-pending" id="pendingOrders">0</div>
+                            <div>需要处理的订单</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>进行中</h3>
+                            <div class="stat-number stat-pending" id="inProgressOrders">0</div>
+                            <div>正在服务的订单</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>总收入</h3>
+                            <div class="stat-number stat-revenue" id="totalRevenue">¥0</div>
+                            <div>累计收入金额</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 订单管理 -->
+                <div id="ordersSection" style="display: none;">
+                    <h1><i class="fas fa-list-alt"></i> 订单管理</h1>
+                    <div class="table-container">
+                        <table class="table" id="ordersTable">
+                            <thead>
+                                <tr>
+                                    <th>订单号</th>
+                                    <th>客户ID</th>
+                                    <th>服务类型</th>
+                                    <th>段位要求</th>
+                                    <th>价格</th>
+                                    <th>状态</th>
+                                    <th>下单时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersBody">
+                                <!-- 订单数据动态显示 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- 护航员管理 -->
+                <div id="pilotsSection" style="display: none;">
+                    <h1><i class="fas fa-users"></i> 护航员管理</h1>
+                    <div class="card">
+                        <h3>护航员列表</h3>
+                        <div id="pilotsList">
+                            <!-- 护航员数据动态显示 -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 数据报表 -->
+                <div id="reportsSection" style="display: none;">
+                    <h1><i class="fas fa-chart-line"></i> 数据报表</h1>
+                    <div class="card">
+                        <h3>收入趋势</h3>
+                        <div id="reportsContent">
+                            <!-- 报表内容 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 系统配置
+        const STAFF_PASSWORD = "123456";
+        let orders = JSON.parse(localStorage.getItem('escortOrders')) || [];
+        let pilots = [
+            { id: 1, name: '护航员A', rank: '大师', status: '空闲', rating: 4.9, completed: 12 },
+            { id: 2, name: '护航员B', rank: '钻石', status: '忙碌', rating: 4.7, completed: 8 },
+            { id: 3, name: '护航员C', rank: '白金', status: '空闲', rating: 4.8, completed: 5 }
+        ];
+        
+        // 价格计算系统
+        function calculatePrice(serviceType, currentRank, targetRank) {
+            const basePrices = {
+                'rank_boost': 50,
+                'arena': 40,
+                'quest': 30,
+                'custom': 60
+            };
+            
+            const rankPrices = {
+                'bronze': 0, 'silver': 20, 'gold': 40,
+                'platinum': 80, 'diamond': 160, 'master': 320
+            };
+            
+            let price = basePrices[serviceType] || 50;
+            const rankDiff = rankPrices[targetRank] - rankPrices[currentRank];
+            price += Math.max(rankDiff, 0);
+            
+            return Math.max(price, 30);
+        }
+        
+        // 页面控制函数
+        function showPasswordModal() {
+            document.getElementById('passwordModal').style.display = 'flex';
+            document.getElementById('staffPassword').focus();
+        }
+        
+        function hidePasswordModal() {
+            document.getElementById('passwordModal').style.display = 'none';
+            document.getElementById('staffPassword').value = '';
+            document.getElementById('passwordError').style.display = 'none';
+        }
+        
+        function verifyPassword() {
+            const password = document.getElementById('staffPassword').value;
+            if (password === STAFF_PASSWORD) {
+                hidePasswordModal();
+                showStaffView();
+            } else {
+                document.getElementById('passwordError').style.display = 'block';
+            }
+        }
+        
+        function handlePasswordEnter(event) {
+            if (event.key === 'Enter') verifyPassword();
+        }
+        
+        function showCustomerView() {
+            document.getElementById('loginView').style.display = 'none';
+            document.getElementById('customerView').style.display = 'block';
+            document.getElementById('staffView').style.display = 'none';
+            updatePrice();
+        }
+        
+        function showStaffView() {
+            document.getElementById('loginView').style.display = 'none';
+            document.getElementById('customerView').style.display = 'none';
+            document.getElementById('staffView').style.display = 'block';
+            showStaffSection('dashboard');
+            updateStats();
+        }
+        
+        function backToLogin() {
+            document.getElementById('customerView').style.display = 'none';
+            document.getElementById('staffView').style.display = 'none';
+            document.getElementById('loginView').style.display = 'flex';
+        }
+        
+        // 员工界面导航
+        function showStaffSection(section) {
+            // 隐藏所有部分
+            document.getElementById('dashboardSection').style.display = 'none';
+            document.getElementById('ordersSection').style.display = 'none';
+            document.getElementById('pilotsSection').style.display = 'none';
+            document.getElementById('reportsSection').style.display = 'none';
+            
+            // 显示选中部分
+            document.getElementById(section + 'Section').style.display = 'block';
+            
+            // 更新导航状态
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // 加载对应数据
+            if (section === 'orders') displayOrders();
+            if (section === 'pilots') displayPilots();
+            if (section === 'dashboard') updateStats();
+        }
+        
+        // 价格更新
+        function updatePrice() {
+            const serviceType = document.getElementById('serviceType').value;
+            const currentRank = document.getElementById('currentRank').value;
+            const targetRank = document.getElementById('targetRank').value;
+            
+            if (serviceType && currentRank && targetRank) {
+                const price = calculatePrice(serviceType, currentRank, targetRank);
+                document.getElementById('priceEstimate').textContent = price;
+            }
+        }
+        
+        // 创建订单
+        function createOrder(event) {
+            event.preventDefault();
+            
+            const serviceType = document.getElementById('serviceType').value;
+            const currentRank = document.getElementById('currentRank').value;
+            const targetRank = document.getElementById('targetRank').value;
+            
+            if (!serviceType) {
+                alert('请选择护航类型');
+                return;
+            }
+            
+            const price = calculatePrice(serviceType, currentRank, targetRank);
+            
+            const newOrder = {
+                id: 'ESC' + Date.now(),
+                customerName: document.getElementById('customerName').value,
+                serviceType: serviceType,
+                currentRank: currentRank,
+                targetRank: targetRank,
+                description: document.getElementById('description').value,
+                price: price,
+                status: '待处理',
+                createdAt: new Date().toLocaleString('zh-CN')
+            };
+
+            orders.push(newOrder);
+            saveOrders();
+            
+            alert('🎉 订单创建成功！\n订单号: ' + newOrder.id + '\n预估价格: ¥' + price);
+            document.getElementById('orderForm').reset();
+            updatePrice();
+        }
+        
+        // 订单查询
+        function searchOrder() {
+            const orderId = document.getElementById('searchOrderId').value;
+            const resultDiv = document.getElementById('orderResult');
+            
+            if (!orderId) {
+                resultDiv.innerHTML = '<p style="color: var(--warning);">请输入订单号</p>';
+                return;
+            }
+            
+            const order = orders.find(o => o.id === orderId);
+            if (order) {
+                const statusColors = {
+                    '待处理': 'orange',
+                    '进行中': 'green',
+                    '已完成': 'blue'
+                };
+                
+                resultDiv.innerHTML = `
+                    <div style="background: #f8fafc; padding: 20px; border-radius: 10px; margin-top: 15px;">
+                        <h4>订单信息</h4>
+                        <p><strong>订单号:</strong> ${order.id}</p>
+                        <p><strong>状态:</strong> <span style="color: ${statusColors[order.status]}">${order.status}</span></p>
+                        <p><strong>服务类型:</strong> ${getServiceTypeName(order.serviceType)}</p>
+                        <p><strong>价格:</strong> ¥${order.price}</p>
+                        <p><strong>下单时间:</strong> ${order.createdAt}</p>
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = '<p style="color: var(--danger);">未找到该订单</p>';
+            }
+        }
+        
+        // 显示订单列表
+        function displayOrders() {
+            const tbody = document.getElementById('ordersBody');
+            
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 40px; color: #666;">暂无订单</td></tr>';
+                return;
+            }
+            
+            let html = '';
+            orders.forEach(order => {
+                html += `
+                    <tr>
+                        <td><strong>${order.id}</strong></td>
+                        <td>${order.customerName}</td>
+                        <td>${getServiceTypeName(order.serviceType)}</td>
+                        <td>${getRankName(order.currentRank)} → ${getRankName(order.targetRank)}</td>
+                        <td>¥${order.price}</td>
+                        <td>
+                            <span class="status status-${order.status === '待处理' ? 'pending' : order.status === '进行中' ? 'in-progress' : 'completed'}">
+                                ${order.status}
+                            </span>
+                        </td>
+                        <td>${order.createdAt}</td>
+                        <td>
+                            ${order.status === '待处理' ? 
+                                `<button onclick="updateOrderStatus('${order.id}', '进行中')" style="background: var(--success); color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; margin: 2px;">接单</button>` : ''}
+                            ${order.status === '进行中' ? 
+                                `<button onclick="updateOrderStatus('${order.id}', '已完成')" style="background: var(--primary); color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; margin: 2px;">完成</button>` : ''}
+                            <button onclick="deleteOrder('${order.id}')" style="background: var(--danger); color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; margin: 2px;">删除</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = html;
+        }
+        
+        // 更新订单状态
+        function updateOrderStatus(orderId, newStatus) {
+            orders = orders.map(order => {
+                if (order.id === orderId) {
+                    return { ...order, status: newStatus };
+                }
+                return order;
+            });
+            saveOrders();
+            displayOrders();
+            updateStats();
+            alert(`订单 ${orderId} 状态已更新为: ${newStatus}`);
+        }
+        
+        // 删除订单
+        function deleteOrder(orderId) {
+            if (confirm('确定要删除这个订单吗？')) {
+                orders = orders.filter(order => order.id !== orderId);
+                saveOrders();
+                displayOrders();
+                updateStats();
+                alert('订单已删除');
+            }
+        }
+        
+        // 显示护航员列表
+        function displayPilots() {
+            const container = document.getElementById('pilotsList');
+            let html = '';
+            
+            pilots.forEach(pilot => {
+                html += `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid #e2e8f0;">
+                        <div>
+                            <strong>${pilot.name}</strong>
+                            <div style="color: #64748b; font-size: 0.9em;">
+                                段位: ${pilot.rank} | 评分: ⭐${pilot.rating} | 完成订单: ${pilot.completed}
+                            </div>
+                        </div>
+                        <span class="status ${pilot.status === '空闲' ? 'status-completed' : 'status-in-progress'}">
+                            ${pilot.status}
+                        </span>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        // 更新统计数据
+        function updateStats() {
+            const total = orders.length;
+            const pending = orders.filter(order => order.status === '待处理').length;
+            const inProgress = orders.filter(order => order.status === '进行中').length;
+            const revenue = orders.reduce((sum, order) => sum + order.price, 0);
+            
+            document.getElementById('totalOrders').textContent = total;
+            document.getElementById('pendingOrders').textContent = pending;
+            document.getElementById('inProgressOrders').textContent = inProgress;
+            document.getElementById('totalRevenue').textContent = '¥' + revenue;
+        }
+        
+        // 工具函数
+        function getServiceTypeName(type) {
+            const names = {
+                'rank_boost': '排位护航',
+                'arena': '竞技场护航',
+                'quest': '任务护航',
+                'custom': '自定义护航'
+            };
+            return names[type] || type;
+        }
+        
+        function getRankName(rank) {
+            const names = {
+                'bronze': '青铜', 'silver': '白银', 'gold': '黄金',
+                'platinum': '白金', 'diamond': '钻石', 'master': '大师'
+            };
+            return names[rank] || rank;
+        }
+        
+        function saveOrders() {
+            localStorage.setItem('escortOrders', JSON.stringify(orders));
+        }
+        
+        // PWA功能
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            showInstallPrompt();
+        });
+        
+        function showInstallPrompt() {
+            setTimeout(() => {
+                const installBtn = document.createElement('div');
+                installBtn.innerHTML = `
+                    <div style="position:fixed; bottom:20px; right:20px; background:var(--primary); color:white; padding:15px; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,0.2); z-index:1000; max-width:300px;">
+                        <p>📱 添加到手机桌面使用更便捷！</p>
+                        <button onclick="installApp()" style="background:white; color:var(--primary); border:none; padding:8px 16px; border-radius:5px; margin-right:10px; cursor:pointer;">安装APP</button>
+                        <button onclick="this.parentElement.remove()" style="background:transparent; color:white; border:1px solid white; padding:8px 16px; border-radius:5px; cursor:pointer;">稍后</button>
+                    </div>
+                `;
+                document.body.appendChild(installBtn);
+            }, 3000);
+        }
+        
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('用户安装了APP');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            updatePrice();
+            updateStats();
+        });
+    </script>
+</body>
+</html>
